@@ -10,7 +10,7 @@ export const fileToGenerativePart = async (file: File): Promise<string> => {
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64String = reader.result as string;
-      // Remove data url prefix (e.g. "data:image/jpeg;base64,")
+      // Remove data url prefix (e.g. "data:image/jpeg;base64," or "data:application/pdf;base64,")
       const base64Data = base64String.split(',')[1];
       resolve(base64Data);
     };
@@ -22,7 +22,7 @@ export const fileToGenerativePart = async (file: File): Promise<string> => {
 // 1. Lecture Distiller Service
 export const distillLecture = async (
   text: string, 
-  imageBase64?: string, 
+  fileBase64?: string, 
   mimeType: string = 'image/png'
 ): Promise<DistillerResult> => {
   
@@ -59,10 +59,10 @@ export const distillLecture = async (
 
   const parts: any[] = [];
   if (text) parts.push({ text });
-  if (imageBase64) {
+  if (fileBase64) {
     parts.push({
       inlineData: {
-        data: imageBase64,
+        data: fileBase64,
         mimeType: mimeType
       }
     });
@@ -77,7 +77,7 @@ export const distillLecture = async (
     config: {
       responseMimeType: 'application/json',
       responseSchema: schema,
-      systemInstruction: "Bạn là một giảng viên đại học chuyên nghiệp. Nhiệm vụ của bạn là tóm tắt tài liệu học tập một cách súc tích trong vòng 30 giây đọc và tạo câu hỏi ôn tập Active Recall. Ngôn ngữ: Tiếng Việt."
+      systemInstruction: "Bạn là một giảng viên đại học chuyên nghiệp. Nhiệm vụ của bạn là tóm tắt tài liệu học tập (ảnh slide, file PDF hoặc Word/DOCX) một cách súc tích trong vòng 30 giây đọc và tạo câu hỏi ôn tập Active Recall. Ngôn ngữ: Tiếng Việt."
     }
   });
 

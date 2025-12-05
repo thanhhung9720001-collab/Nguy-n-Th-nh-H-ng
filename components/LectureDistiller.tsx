@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Upload, FileText, CheckCircle, XCircle, BrainCircuit, RefreshCw } from 'lucide-react';
+import { Upload, FileText, CheckCircle, BrainCircuit, RefreshCw, File } from 'lucide-react';
 import { distillLecture, fileToGenerativePart } from '../services/gemini';
 import { DistillerResult } from '../types';
 
@@ -26,15 +26,15 @@ const LectureDistiller: React.FC = () => {
     setShowResults(false);
 
     try {
-      let base64Image = undefined;
+      let base64Data = undefined;
       let mimeType = undefined;
 
       if (mode === 'upload' && file) {
-        base64Image = await fileToGenerativePart(file);
+        base64Data = await fileToGenerativePart(file);
         mimeType = file.type;
       }
 
-      const data = await distillLecture(textInput, base64Image, mimeType);
+      const data = await distillLecture(textInput, base64Data, mimeType);
       setResult(data);
       setUserAnswers(new Array(data.quiz.length).fill(-1));
     } catch (error) {
@@ -57,6 +57,8 @@ const LectureDistiller: React.FC = () => {
       return acc + (userAnswers[idx] === q.correctAnswerIndex ? 1 : 0);
     }, 0);
   };
+
+  const isWordDoc = (file: File) => file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
   return (
     <div className="max-w-3xl mx-auto p-4 space-y-8 pb-24">
@@ -90,16 +92,27 @@ const LectureDistiller: React.FC = () => {
             <div className="border-2 border-dashed border-slate-600 rounded-xl p-8 text-center hover:border-cyan-400 transition-colors cursor-pointer relative">
               <input 
                 type="file" 
-                accept="image/*" 
+                accept="image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" 
                 onChange={handleFileChange} 
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
               <div className="flex flex-col items-center gap-3">
-                <Upload className="w-10 h-10 text-slate-400" />
+                {file && file.type === 'application/pdf' ? (
+                  <FileText className="w-10 h-10 text-red-400" />
+                ) : file && isWordDoc(file) ? (
+                  <FileText className="w-10 h-10 text-blue-500" />
+                ) : file ? (
+                   <div className="relative">
+                      <File className="w-10 h-10 text-cyan-400" />
+                   </div>
+                ) : (
+                  <Upload className="w-10 h-10 text-slate-400" />
+                )}
+                
                 <span className="text-slate-300 font-medium">
-                  {file ? file.name : "Kéo thả hoặc nhấn để tải ảnh slide"}
+                  {file ? file.name : "Kéo thả hoặc nhấn để tải Slide / PDF / Word"}
                 </span>
-                <span className="text-xs text-slate-500">Hỗ trợ JPG, PNG</span>
+                <span className="text-xs text-slate-500">Hỗ trợ JPG, PNG, PDF, DOCX</span>
               </div>
             </div>
           ) : (
